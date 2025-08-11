@@ -1,0 +1,83 @@
+services:
+  db:
+    image: postgres:16
+    container_name: template_db
+    ports:
+      - "6432:5432"
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=template_db 
+    networks:
+      - myNetwork
+    volumes:
+      - pg-booking-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d template_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7
+    container_name: template_cache
+    ports:
+      - "7379:6379"
+    networks:
+      - myNetwork
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  template_back_service:
+    container_name: 'template_back'
+    build:
+      context: .
+    ports:
+      - "8000:8000"
+    networks:
+      - myNetwork
+    env_file:
+      - .env-prod
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  template_celery_worker_service:
+    container_name: 'template_celery_worker'
+    build:
+      context: .
+    networks:
+      - myNetwork
+    env_file:
+      - .env-prod
+    command: "celery --app=src.tasks.celery_app:celery_instance worker -l INFO"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  template_celery_beat_service:
+    container_name: 'template_celery_beat'
+    build:
+      context: .
+    networks:
+      - myNetwork
+    env_file:
+      - .env-prod
+    command: "celery --app=src.tasks.celery_app:celery_instance beat -l INFO"
+    depends_on:
+      redis:
+        condition: service_healthy
+
+networks:
+  myNetwork:
+    external: true
+
+volumes:
+  pg-booking-data:
