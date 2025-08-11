@@ -1,42 +1,20 @@
-# Команды для проекта
+# Docker
 
-## Alembic
-Создание миграции
-`alembic revision --autogenerate -m "Migration Name"`
+## Docker сети
+Создать Docker сеть     
+`docker network create myNetwork`
 
-Применение миграции
-`alembic upgrade head`
+## Docker Compose
+Создание образов
+`docker compose build`
 
-### Rollback
+Поднятие всех контейнеров       
+`docker compose up`
 
-Rollback на одну миграцию назад
-`alembic downgrage -1`
+Поднятие всех контейнеров + сборка образов      
+`docker compose up --build`
 
-Rollback к конкретной миграции
-`alembic downgrade 8ac14e223d1e`
+Поднятие всех контейнеров с кастомным названием файла       
+`docker compose -f docker-compose-custom.yml up`
 
 
-## Статический типизатор
-
-В данном проекте используется pyright
-`pyright`
-
-## Линтер и форматер 
-
-В данном проекте в качестве линтера и форматера используется ruff
-
-### Линтер
-
-Для просмотра предупреждений 
-`ruff check`
-
-Для просмотра предпреждений в конкретной директории
-`ruff check src/`
-
-### Форматер 
-
-Для форматирования файлов
-`ruff format`
-
-Для форматирования файлов в конкретной директории
-`ruff format src/`
